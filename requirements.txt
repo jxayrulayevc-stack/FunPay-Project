@@ -2,6 +2,6 @@
 aiogram==3.34.0
 pydantic==2.14.4
 aiosqlite==0.22.1
-httpx==0.28.1
+httpx==0.29.0
 beautifulsoup4==4.15.0
 python-dotenv==1.2.4
