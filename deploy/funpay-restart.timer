@@ -1,0 +1,11 @@
+[Unit]
+Description=Weekly controlled restart of FunPay Helper Bot
+
+[Timer]
+OnCalendar=Sun *-*-* 04:00:00
+Persistent=true
+AccuracySec=1min
+Unit=funpay-restart.service
+
+[Install]
+WantedBy=timers.target

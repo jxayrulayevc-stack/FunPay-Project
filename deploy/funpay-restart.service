@@ -1,0 +1,9 @@
+[Unit]
+Description=Controlled weekly restart of FunPay Helper Bot
+Documentation=https://github.com/jxayrulayevc-stack/FunPay-Project
+After=funpay-helper.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/systemctl try-restart funpay-helper.service
+TimeoutStartSec=120

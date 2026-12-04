@@ -114,7 +114,7 @@ sudo bash deploy/install.sh <URL_РЕПОЗИТОРИЯ>
 # 4. Проверка
 sudo systemctl status funpay-helper --no-pager -l
 journalctl -u funpay-helper -f
-sudo systemctl status funpay-healthcheck.timer funpay-backup.timer --no-pager
+sudo systemctl status funpay-healthcheck.timer funpay-backup.timer funpay-restart.timer --no-pager
 ```
 
 После установки отправьте боту `/start`, затем `/cookie` с `golden_key` (можно `golden_key=...; PHPSESSID=...` или JSON), потом `/status`.
@@ -138,6 +138,8 @@ sudo bash /opt/funpay-helper/deploy/update.sh
 ```
 
 Или автоматически: тег `v*` → workflow `.github/workflows/deploy.yml` → SSH → `update.sh`. Нужны секреты репозитория: `SERVER_HOST`, `SERVER_USER`, `SERVER_SSH_KEY`, опционально `SERVER_SSH_PORT`.
+
+**Плановый рестарт.** `funpay-restart.timer` перезапускает бота каждое воскресенье в 04:00 (`Persistent=true`, `try-restart`). Это нужно, чтобы процесс подхватил обновления библиотек: ночные `unattended-upgrades` больше не трогают `funpay-helper`, потому что сервис исключён из `needrestart`.
 
 ## Docker (опционально)
 

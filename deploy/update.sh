@@ -22,10 +22,13 @@ sudo -u "$SERVICE_USER" "$APP_DIR/venv/bin/pip" install -r "$APP_DIR/requirement
 
 log "3/4 systemd-юниты"
 for unit in funpay-helper.service funpay-healthcheck.service funpay-healthcheck.timer \
-            funpay-backup.service funpay-backup.timer; do
+            funpay-backup.service funpay-backup.timer \
+            funpay-restart.service funpay-restart.timer; do
   install -m 644 "$APP_DIR/deploy/$unit" "/etc/systemd/system/$unit"
 done
 systemctl daemon-reload
+systemctl enable funpay-restart.timer
+systemctl restart funpay-restart.timer
 
 log "4/4 Перезапуск сервиса"
 systemctl restart funpay-helper.service
