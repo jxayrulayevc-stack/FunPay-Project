@@ -126,10 +126,18 @@ class Database:
             await self._conn.execute("ALTER TABLE raise_state ADD COLUMN node_ids TEXT NOT NULL DEFAULT ''")
         for key, value in DEFAULT_AUTOREPLY.items():
             await self._conn.execute("INSERT OR IGNORE INTO settings(key, value) VALUES (?, ?)", (key, value))
-        # Старый дефолт 4 ч заменяем на новый 1 ч. Пользовательские значения не трогаем.
-        await self._conn.execute(
-            "UPDATE settings SET value = '1' WHERE key = 'raise_interval_hours' AND value = '4'"
-        )
+        # Одноразовая миграция старого дефолта 4 ч → 1 ч: позже пользовательское
+        # значение «4» уже не перезаписывается при каждом запуске.
+        cursor = await self._conn.execute("SELECT value FROM meta WHERE key = 'raise_interval_migrated_1h'")
+        migrated = await cursor.fetchone()
+        await cursor.close()
+        if migrated is None:
+            await self._conn.execute(
+                "UPDATE settings SET value = '1' WHERE key = 'raise_interval_hours' AND value = '4'"
+            )
+            await self._conn.execute(
+                "INSERT INTO meta(key, value) VALUES ('raise_interval_migrated_1h', '1')"
+            )
         await self._conn.commit()
 
     async def close(self) -> None:

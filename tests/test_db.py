@@ -89,3 +89,16 @@ async def test_migration_keeps_secrets_and_settings(tmp_path: Path) -> None:
     new_state = await db.get_raise_state(333)
     assert new_state is not None and new_state["node_ids"] == "1350"
     await db.close()
+
+
+async def test_raise_interval_migration_runs_once(tmp_path: Path) -> None:
+    path = tmp_path / "bot.db"
+    db = Database(path)
+    await db.connect()
+    await db.set_setting("raise_interval_hours", "4")
+    await db.close()
+
+    db = Database(path)
+    await db.connect()
+    assert await db.get_setting("raise_interval_hours") == "4"
+    await db.close()
