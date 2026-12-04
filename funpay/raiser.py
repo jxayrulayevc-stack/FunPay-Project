@@ -178,9 +178,10 @@ class AutoRaiser:
                 await self._notifier.send("⬆️ Нет категорий с активными лотами для поднятия.")
             return []
 
-        cooldown_hours = max(0.5, await self._db.get_float_setting("raise_interval_hours", 4.0))
+        cooldown_hours = max(0.5, await self._db.get_float_setting("raise_interval_hours", 1.0))
         cooldown = cooldown_hours * 3600
         results: list[RaiseResult] = []
+        processed: list[tuple[str, RaiseResult]] = []
         waiting: list[str] = []
         now = time.time()
 
@@ -276,6 +277,23 @@ class AutoRaiser:
                     next_text,
                 )
             results.append(result)
+            processed.append((target.game_name, result))
+
+        if processed:
+            stamp = time.strftime("%H:%M:%S", time.localtime(now))
+            raised = sum(1 for _, item in processed if item.ok)
+            failed = [
+                f"{name} (#{item.category_id}): {item.message}" for name, item in processed if not item.ok
+            ]
+            self._logger.info(
+                "Поднятие в %s: попытка %s игр, поднято %s, не поднято %s, ждут кулдаун %s%s",
+                stamp,
+                len(processed),
+                raised,
+                len(failed),
+                len(waiting),
+                ("; причины: " + "; ".join(failed)) if failed else "",
+            )
 
         await self._sync_next_meta()
         if any(result.ok for result in results):

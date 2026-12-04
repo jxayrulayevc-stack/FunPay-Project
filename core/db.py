@@ -91,7 +91,7 @@ DEFAULT_AUTOREPLY = {
     "autoreply_delay_max": "8",
     "autoraise_enabled": "1",
     "raise_report_enabled": "1",
-    "raise_interval_hours": "4",
+    "raise_interval_hours": "1",
 }
 
 
@@ -126,6 +126,10 @@ class Database:
             await self._conn.execute("ALTER TABLE raise_state ADD COLUMN node_ids TEXT NOT NULL DEFAULT ''")
         for key, value in DEFAULT_AUTOREPLY.items():
             await self._conn.execute("INSERT OR IGNORE INTO settings(key, value) VALUES (?, ?)", (key, value))
+        # Старый дефолт 4 ч заменяем на новый 1 ч. Пользовательские значения не трогаем.
+        await self._conn.execute(
+            "UPDATE settings SET value = '1' WHERE key = 'raise_interval_hours' AND value = '4'"
+        )
         await self._conn.commit()
 
     async def close(self) -> None:

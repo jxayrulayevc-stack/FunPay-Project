@@ -115,7 +115,7 @@ async def test_only_my_lots_are_selected_and_raised(tmp_path: Path) -> None:
     states = await db.all_raise_states()
     assert [int(item["category_id"]) for item in states] == [333]
     assert states[0]["node_ids"] == "1350"
-    assert states[0]["next_raise_at"] > time.time() + 3.9 * 3600
+    assert states[0]["next_raise_at"] > time.time() + 0.9 * 3600
     assert notifier.messages == []
     await db.close()
 
@@ -133,9 +133,9 @@ async def test_wait_messages_are_parsed(tmp_path: Path) -> None:
 
 def test_next_raise_at_uses_buffer_and_cooldown() -> None:
     assert (
-        AutoRaiser._next_at(1000.0, 780, from_wait=True, cooldown=14400, rng=FixedRng()) == 1000.0 + 780 + 30
+        AutoRaiser._next_at(1000.0, 780, from_wait=True, cooldown=3600, rng=FixedRng()) == 1000.0 + 780 + 30
     )
-    assert AutoRaiser._next_at(1000.0, 0, from_wait=False, cooldown=14400, rng=FixedRng()) == 1000.0 + 14400
+    assert AutoRaiser._next_at(1000.0, 0, from_wait=False, cooldown=3600, rng=FixedRng()) == 1000.0 + 3600
 
 
 async def test_three_failures_postpone_for_10_15_minutes(tmp_path: Path, monkeypatch: Any) -> None:

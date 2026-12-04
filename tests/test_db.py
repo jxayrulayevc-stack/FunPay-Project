@@ -14,6 +14,7 @@ async def test_settings_and_defaults(tmp_path: Path) -> None:
     await db.connect()
     assert await db.get_bool_setting("autoreply_enabled") is True
     assert await db.get_float_setting("autoreply_interval_hours", 6) == 6.0
+    assert await db.get_float_setting("raise_interval_hours", 0) == 1.0
     await db.set_setting("autoreply_enabled", "0")
     assert await db.get_bool_setting("autoreply_enabled") is False
     await db.close()
@@ -70,6 +71,7 @@ async def test_migration_keeps_secrets_and_settings(tmp_path: Path) -> None:
         "error_count INTEGER NOT NULL DEFAULT 0)"
     )
     old.execute("INSERT INTO settings(key, value) VALUES ('golden_key', 'demo-cookie')")
+    old.execute("INSERT INTO settings(key, value) VALUES ('raise_interval_hours', '4')")
     old.execute(
         "INSERT INTO raise_state(category_id, name, next_raise_at, error_count) "
         "VALUES ('163', 'Drakensang Online', 123.0, 4)"
@@ -80,6 +82,7 @@ async def test_migration_keeps_secrets_and_settings(tmp_path: Path) -> None:
     db = Database(path)
     await db.connect()
     assert await db.get_setting("golden_key") == "demo-cookie"
+    assert await db.get_setting("raise_interval_hours") == "1"
     old_state = await db.get_raise_state(163)
     assert old_state is not None and old_state["node_ids"] == ""
     await db.set_raise_state(333, "Counter-Strike 2", None, 200.0, None, 0, (1350,))

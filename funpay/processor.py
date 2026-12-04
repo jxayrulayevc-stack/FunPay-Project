@@ -5,12 +5,13 @@ from __future__ import annotations
 import asyncio
 import html
 import logging
+import time
 from typing import TYPE_CHECKING
 
 from core.alerts import AlertService
 from core.notifier import Notifier
 from funpay.errors import UnauthorizedError
-from funpay.models import AlertEvent, ChatUpdateEvent, FunPayEvent, OrdersChangedEvent
+from funpay.models import AlertEvent, ChatMessage, ChatUpdateEvent, FunPayEvent, OrdersChangedEvent
 
 if TYPE_CHECKING:
     from core.db import Database
@@ -30,6 +31,27 @@ def chat_url(node: str) -> str:
     from urllib.parse import quote
 
     return f"https://funpay.com/chat/?node={quote(str(node), safe='-')}"
+
+
+def truncate_text(text: str, limit: int = 500) -> str:
+    """Обрезает длинный текст сообщения, сохраняя начало."""
+    value = (text or "").strip()
+    if len(value) <= limit:
+        return value
+    return value[: max(0, limit - 1)].rstrip() + "…"
+
+
+def message_notification(message: ChatMessage, *, now: float | None = None) -> str:
+    """Формирует Telegram-уведомление о сообщении покупателя."""
+    nickname = html.escape(message.author_name or "Покупатель")
+    body = html.escape(truncate_text(message.text or "(сообщение без текста)"))
+    timestamp = time.strftime("%d.%m.%Y %H:%M", time.localtime(now if now is not None else time.time()))
+    return (
+        f"💬 <b>Новое сообщение</b> от {nickname}\n"
+        f"{body}\n"
+        f"🕒 {timestamp}\n"
+        f'<a href="{chat_url(message.chat_id)}">Открыть чат FunPay</a>'
+    )
 
 
 class EventProcessor:
@@ -95,12 +117,7 @@ class EventProcessor:
             if message.is_system or message.is_self:
                 continue  # системные и свои сообщения уведомлений не вызывают
 
-            nickname = html.escape(message.author_name or "Покупатель")
-            text = html.escape(message.text or "(сообщение без текста)")
-            await self._notifier.send(
-                f"💬 <b>Новое сообщение</b> от {nickname}\n{text}\n"
-                f'<a href="{chat_url(message.chat_id)}">Открыть чат FunPay</a>'
-            )
+            await self._notifier.send(message_notification(message))
             await self._autoreply.maybe_reply(message.chat_id, message.author_name)
 
     async def _handle_orders(self) -> None:
