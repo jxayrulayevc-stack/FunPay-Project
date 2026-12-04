@@ -136,7 +136,7 @@ class Database:
                 "UPDATE settings SET value = '1' WHERE key = 'raise_interval_hours' AND value = '4'"
             )
             await self._conn.execute(
-                "INSERT INTO meta(key, value) VALUES ('raise_interval_migrated_1h', '1')"
+                "INSERT OR IGNORE INTO meta(key, value) VALUES ('raise_interval_migrated_1h', '1')"
             )
         await self._conn.commit()
 
