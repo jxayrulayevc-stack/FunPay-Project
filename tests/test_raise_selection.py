@@ -47,7 +47,7 @@ class FakeClient:
         self.calls.append((game_id, game_name, tuple(node_ids)))
         if self.fail:
             raise FunPayError("Сбой FunPay")
-        return RaiseResult(game_id, True, 14400, time.time() + 14400, "Лоты подняты")
+        return RaiseResult(game_id, True, 3600, time.time() + 3600, "Лоты подняты")
 
 
 class FixedRng:

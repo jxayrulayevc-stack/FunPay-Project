@@ -17,7 +17,7 @@ from funpay.parsing import random_tag
 
 DEMO_NODE = "users-1-999"
 DEMO_USER_ID = 999
-DEFAULT_WAIT_SECONDS = 4 * 3600
+DEFAULT_WAIT_SECONDS = 3600
 
 
 class MockFunPayClient:
